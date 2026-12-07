@@ -15,6 +15,7 @@ from geo_draw.ai_codegen import (
     _ensure_light_theme,
     _normalize_geometry_notation,
     _ordinary_polygons,
+    _uppercase_geometry_tokens,
     _parallelogram_ray_ratio_facts,
     _parallelogram_ray_ratio_scene,
     _primed_parallel_transversal_facts,
@@ -904,6 +905,14 @@ class GeoScene(Scene):
         self.assertIn("ME vuông góc với AC tại E", ocr_facts)
         self.assertIn("BK vuông góc với AC tại K", ocr_facts)
         self.assertIn("BN vuông góc với ME tại N", ocr_facts)
+
+    def test_uppercase_vietnamese_redraw_request_does_not_create_points(self):
+        request = "VẼ LẠI HÌNH VÀ KÍ HIỆU THÊM 4 GÓC VUÔNG"
+        self.assertEqual(_uppercase_geometry_tokens(request), [])
+        self.assertEqual(
+            _uppercase_geometry_tokens("HINH CHU NHAT ABCD; AP = 2AB"),
+            ["ABCD", "AP", "AB"],
+        )
 
     def test_circle_stated_in_givens_is_allowed(self):
         code = """from manim import *
