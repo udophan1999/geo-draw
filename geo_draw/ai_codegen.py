@@ -684,8 +684,8 @@ class GeoScene(Scene):
         )
         proof_boundary = VGroup(Line({point_name}, {C}), Line({D}, {B}))
         ratio_text = Text("{A}{point_name} = {ratio_label}{A}{B}", font_size=24).next_to(
-            Line({A}, {point_name}), DOWN, buff=0.56,
-        ).shift(RIGHT * 1.05)
+            Line({B}, {point_name}), DOWN, buff=0.72,
+        ).shift(RIGHT * 0.25)
         self.add(carrier_ray, given_boundary, proof_boundary, ratio_text)
         self.add(Dot({A}), Dot({B}), Dot({C}), Dot({D}), Dot({point_name}))
         self.add(
