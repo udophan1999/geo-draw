@@ -684,8 +684,8 @@ class GeoScene(Scene):
         )
         proof_boundary = VGroup(Line({point_name}, {C}), Line({D}, {B}))
         ratio_text = Text("{A}{point_name} = {ratio_label}{A}{B}", font_size=24).next_to(
-            Line({A}, {point_name}), DOWN, buff=0.56,
-        ).shift(RIGHT * 1.05)
+            Line({B}, {point_name}), DOWN, buff=0.72,
+        ).shift(RIGHT * 0.25)
         self.add(carrier_ray, given_boundary, proof_boundary, ratio_text)
         self.add(Dot({A}), Dot({B}), Dot({C}), Dot({D}), Dot({point_name}))
         self.add(
@@ -1892,6 +1892,26 @@ def _drawing_facts_text(problem: str) -> str:
     return _expand_perpendicular_foot_facts(". ".join(facts))
 
 
+_UPPERCASE_VIETNAMESE_WORDS = {
+    "BAN", "BANG", "BINH", "CAN", "CANH", "CHO", "CHU", "DEU", "DIEM",
+    "DUONG", "GOC", "HA", "HANH", "HAY", "HIEU", "HINH", "KI", "LAI",
+    "NHAT", "NOI", "TAI", "TAM", "THANG", "THEM", "THOI", "THUOC", "TU",
+    "VE", "VA", "VOI", "VUONG",
+}
+
+
+def _uppercase_geometry_tokens(text: str, max_length: int = 12) -> list[str]:
+    """Return compact uppercase geometry names, never fragments of Vietnamese words."""
+    # ``[^\W\d_]`` is any Unicode letter. Unlike ``\w``, this still permits
+    # geometry notation adjacent to a number (for example ``2AB``), while
+    # refusing the ASCII fragments inside Vietnamese words such as HÌNH/HIỆU.
+    tokens = re.findall(
+        rf"(?<![^\W\d_])([A-Z]{{2,{max_length}}})(?![^\W\d_])",
+        text,
+    )
+    return [token for token in tokens if token not in _UPPERCASE_VIETNAMESE_WORDS]
+
+
 def missing_reference_figure_points(problem: str) -> list[str]:
     """Find proof-only points whose placement depends on an unseen numbered figure."""
     if not re.search(r"\b(?:trong|theo|xem)\s+hình\s*\d+\b", problem, re.I):
@@ -1900,8 +1920,8 @@ def missing_reference_figure_points(problem: str) -> list[str]:
     if not proof:
         return []
     givens = _drawing_facts_text(problem)
-    given_tokens = re.findall(r"(?<![A-Z])([A-Z]{2,6})(?![A-Z])", givens)
-    goal_tokens = re.findall(r"(?<![A-Z])([A-Z]{2,6})(?![A-Z])", problem[proof.end():])
+    given_tokens = _uppercase_geometry_tokens(givens, max_length=6)
+    goal_tokens = _uppercase_geometry_tokens(problem[proof.end():], max_length=6)
     given_points = {point for token in given_tokens for point in token}
     given_points.update(re.findall(r"\b[A-Z]\b", givens))
     goal_points = {point for token in goal_tokens for point in token}
@@ -2220,7 +2240,7 @@ def validate_code(code: str, problem: str | None = None) -> None:
                 "Không được vẽ đường tròn chỉ xuất hiện trong phần cần chứng minh; "
                 "chỉ vẽ đường tròn khi nó thuộc giả thiết hoặc phép dựng của đề."
             )
-        point_tokens = re.findall(r"(?<![A-Z])([A-Z]{2,12})(?![A-Z])", problem)
+        point_tokens = _uppercase_geometry_tokens(problem)
         point_tokens += re.findall(
             r"(?:tam\s+giác|tứ\s+giác|ngũ\s+giác|lục\s+giác|đa\s+giác|"
             r"hình\s+(?:vuông|chữ\s+nhật|thoi|bình\s+hành|thang))"
